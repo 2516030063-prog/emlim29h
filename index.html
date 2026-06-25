@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vui Là Chính - Tiệm Đồ Ăn Vặt Siêu Ngon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #FF6B35;
+            --secondary-color: #FFBE1A;
+            --bg-light: #FFF8F0;
+            --card-bg: #FFFFFF;
+            --text-dark: #2B2D42;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding-bottom: 60px;
+        }
+
+        /* Header phong cách rực rỡ */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Lưới hiển thị 3 món ăn */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+            min-height: 450px;
+        }
+
+        /* Thẻ món ăn */
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-color);
+        }
+
+        /* Hình ảnh chân thực của món ăn */
+        .product-image {
+            height: 220px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .product-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 20px;
+            margin-top: auto;
+        }
+
+        .btn-order {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 107, 53, 0.3);
+            transition: background 0.2s;
+        }
+
+        .btn-order:hover {
+            background-color: #E0531F;
+        }
+
+        /* Phân trang (5 trang) */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            background-color: white;
+            color: var(--text-dark);
+            border: 2px solid #E2E8F0;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(255, 107, 53, 0.3);
+        }
+
+        .page-btn:hover:not(.active) {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        /* Cửa sổ hiện mã QR (Modal Pop-up) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 25px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.8rem;
+            background: none; border: none;
+            cursor: pointer; color: #A0AEC0;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .order-summary {
+            background-color: var(--bg-light);
+            padding: 12px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Khu vực hiển thị mã QR */
+        .qr-container {
+            width: 240px;
+            height: 240px;
+            margin: 20px auto;
+            border: 5px solid var(--secondary-color);
+            border-radius: 15px;
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍿 VUI LÀ CHÍNH 🍿</h1>
+        <p>Tiệm đồ ăn vặt chất lượng - Ăn là vui, vui là chính!</p>
+    </header>
+
+    <div class="container">
+        <div class="products-grid" id="products-container"></div>
+
+        <div class="pagination" id="pagination-container"></div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Tiệm ăn vặt Vui Là Chính. Powered by GitHub.</p>
+    </footer>
+
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h3 class="modal-title">🎉 Đặt Hàng Thành Công!</h3>
+            <p>Món bạn chọn:</p>
+            <div class="order-summary" id="modal-order-details"></div>
+            
+            <p style="font-size: 0.95rem; font-weight: bold; color:#4EA8DE;">Quét mã QR dưới đây để thanh toán:</p>
+            
+            <div class="qr-container">
+                <img src="https://i.ibb.co/rGFxP3vs/image.png" id="qr-image" alt="Mã QR Thanh Toán">
+            </div>
+            
+            <p style="font-size: 0.85rem; color: #718096;">Nội dung CK: <strong>[Tên của bạn] + Tên món</strong></p>
+            <p style="font-size: 0.9rem; color: var(--primary-color); margin-top: 15px; font-weight: bold;">Cảm ơn bạn đã ủng hộ! 💛</p>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu 15 món ăn vặt kèm link hình ảnh chân thực
+        const snackProducts = [
+            { id: 1, name: "Bánh Tráng Trộn Sài Gòn", price: "25.000đ", img: "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=500&auto=format&fit=crop&q=60" },
+            { id: 2, name: "Chân Gà Sả Tắc Chua Cay", price: "45.000đ", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=60" },
+            { id: 3, name: "Khoai Tây Lắc Phô Mai", price: "20.000đ", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500&auto=format&fit=crop&q=60" },
+            
+            { id: 4, name: "Nem Chua Rán Phố Cổ", price: "30.000đ", img: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=500&auto=format&fit=crop&q=60" },
+            { id: 5, name: "Phô Mai Que Kéo Sợi", price: "25.000đ", img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500&auto=format&fit=crop&q=60" },
+            { id: 6, name: "Cá Viên Chiên Mắm Tỏi", price: "20.000đ", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&auto=format&fit=crop&q=60" },
+            
+            { id: 7, name: "Khô Bò Xé Sợi Lá Chanh", price: "50.000đ", img: "https://images.unsplash.com/photo-1608475243461-87f3dc56fa43?w=500&auto=format&fit=crop&q=60" },
+            { id: 8, name: "Khô Gà Cay Lá Chanh", price: "35.000đ", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500&auto=format&fit=crop&q=60" },
+            { id: 9, name: "Bắp Xào Tép Mỡ Hành", price: "22.000đ", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500&auto=format&fit=crop&q=60" },
+            
+            { id: 10, name: "Trà Sữa Trân Châu Đường Đen", price: "30.000đ", img: "https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=500&auto=format&fit=crop&q=60" },
+            { id: 11, name: "Sữa Chua Dẻo Trái Cây", price: "25.000đ", img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&auto=format&fit=crop&q=60" },
+            { id: 12, name: "Chè Dưỡng Nhan Tuyết Yến", price: "35.000đ", img: "https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=500&auto=format&fit=crop&q=60" },
+            
+            { id: 13, name: "Bánh Tráng Nướng Đà Lạt", price: "20.000đ", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&auto=format&fit=crop&q=60" },
+            { id: 14, name: "Khoai Lang Kén Vàng Giòn", price: "25.000đ", img: "https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?w=500&auto=format&fit=crop&q=60" },
+            { id: 15, name: "Gỏi Khô Bò Đu Đủ", price: "30.000đ", img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&auto=format&fit=crop&q=60" }
+        ];
+
+        const ITEMS_PER_PAGE = 3;
+        let currentPage = 1;
+
+        // Hàm hiển thị món ăn theo từng trang
+        function displayProducts(page) {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+
+            const startIndex = (page - 1) * ITEMS_PER_PAGE;
+            const endIndex = startIndex + ITEMS_PER_PAGE;
+            const pageItems = snackProducts.slice(startIndex, endIndex);
+
+            pageItems.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image">
+                        <img src="${product.img}" alt="${product.name}">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">${product.name}</div>
+                        <div class="product-price">${product.price}</div>
+                        <button class="btn-order" onclick="openOrderModal('${product.name}', '${product.price}')">Đặt ngay</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Tạo nút bấm 5 trang
+        function setupPagination() {
+            const paginationContainer = document.getElementById('pagination-container');
+            paginationContainer.innerHTML = '';
+            const totalPages = Math.ceil(snackProducts.length / ITEMS_PER_PAGE);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const button = document.createElement('button');
+                button.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                button.innerText = i;
+                button.addEventListener('click', () => {
+                    currentPage = i;
+                    displayProducts(currentPage);
+                    document.querySelectorAll('.page-btn').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                });
+                paginationContainer.appendChild(button);
+            }
+        }
+
+        // Bật Pop-up QR
+        function openOrderModal(name, price) {
+            const modal = document.getElementById('payment-modal');
+            const details = document.getElementById('modal-order-details');
+            details.innerText = `${name} — ${price}`;
+            modal.classList.add('active');
+        }
+
+        // Đóng Pop-up
+        function closeModal() {
+            document.getElementById('payment-modal').classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('payment-modal');
+            if (event.target === modal) closeModal();
+        }
+
+        // Khởi chạy web
+        displayProducts(currentPage);
+        setupPagination();
+    </script>
+</body>
+</html>
